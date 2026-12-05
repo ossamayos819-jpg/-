@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>رياضة كوم | تغطية شاملة للدوريات والمنتخبات ومباريات اليوم</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            tajawal: ['Tajawal', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              950: '#1E0846',
+              900: '#2E1065',
+              800: '#3B0764',
+              700: '#4C1D95',
+              600: '#5B21B6',
+              500: '#6D28D9',
+              100: '#EDE9FE',
+              50: '#F9F7FC',
+            }
+          },
+          boxShadow: {
+            'purple-sm': '0 2px 10px -2px rgba(46, 16, 101, 0.08)',
+            'purple-md': '0 10px 25px -5px rgba(46, 16, 101, 0.12)',
+            'purple-lg': '0 20px 40px -12px rgba(46, 16, 101, 0.20)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base RTL & Typography Rules */
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background-color: #FFFFFF;
+      color: #2E1065;
+    }
+
+    body {
+      background-color: #FFFFFF;
+      color: #2E1065;
+      overflow-x: hidden;
+    }
+
+    /* Hide scrollbar cleanly on horizontal leagues strip while keeping scrollability */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Subtle pulse for live indicators */
+    @keyframes livePulse {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.45;
+        transform: scale(1.18);
+      }
+    }
+
+    .animate-live-dot {
+      animation: livePulse 1.5s infinite ease-in-out;
+    }
+
+    /* Smooth card hover elevation */
+    .sports-card {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .sports-card:hover {
+      transform: translateY(-3px);
+    }
+
+    /* Custom modal backdrop */
+    .modal-backdrop {
+      backdrop-filter: blur(4px);
+      background-color: rgba(30, 8, 70, 0.45);
+    }
+  </style>
+</head>
+<body class="bg-white text-brand-900 selection:bg-brand-900 selection:text-white">
+
+  <!-- Toast Notification Banner -->
+  <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
+
+  <!-- Top Utility & Brand Header -->
+  <header class="sticky top-0 z-40 bg-white border-b border-purple-200 shadow-purple-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <!-- Top Row: Logo, Search, Live Ticker, Backup & Publish Button -->
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+        <!-- Brand Logo -->
+        <a href="#top" id="brandHomeBtn" class="flex items-center gap-3 group focus:outline-none">
+          <div class="w-11 h-11 rounded-2xl bg-brand-900 text-white flex items-center justify-center shadow-purple-md group-hover:bg-brand-700 transition-colors">
+            <!-- Inline SVG Emblem -->
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 3a9 9 0 0 1 0 18" />
+              <path d="M12 7.5l3.8 2.8-1.4 4.5H9.6l-1.4-4.5L12 7.5z" />
+              <path d="M12 3v4.5M15.8 10.3L20.5 9M14.4 14.8l3.1 4.2M9.6 14.8L6.5 19M8.2 10.3L3.5 9" />
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl sm:text-3xl font-black tracking-tight text-brand-900">رياضة كوم</span>
+              <span id="liveTickerPill" class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-brand-50 text-brand-900 border border-purple-200 max-w-xs truncate">
+                <span class="w-2 h-2 rounded-full bg-brand-700 animate-live-dot shrink-0"></span>
+                <span id="liveTickerText" class="truncate">مانشستر سيتي 2 - 1 أرسنال • ريال مدريد 1 - 1 أتلتيكو</span>
+              </span>
+            </div>
+            <span class="text-[11px] sm:text-xs font-semibold text-brand-700">الدوريات العالمية والعربية • المنتخبات • نتائج مباشرة</span>
+          </div>
+        </a>
+
+        <!-- Search Input (Desktop & Tablet) -->
+        <div class="hidden md:flex flex-1 max-w-md mx-3">
+          <div class="relative w-full">
+            <input
+              id="headerSearchInput"
+              type="text"
+              placeholder="ابحث عن فريق، منتخب، بطولة، لاعب أو خبر..."
+              class="w-full rounded-xl bg-brand-50 border border-purple-200 py-2.5 pr-10 pl-4 text-sm font-semibold text-brand-900 placeholder:text-brand-700/60 focus:outline-none focus:border-brand-700 focus:bg-white transition-all"
+            />
+            <svg class="w-4 h-4 text-brand-700 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.35-4.35" />
+            </svg>
+            <button
+              id="clearSearchBtn"
+              type="button"
+              title="مسح البحث"
+              class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-brand-700 hover:text-brand-900 px-1.5 py-0.5 rounded-md bg-white border border-purple-200 cursor-pointer"
+            >
+              إلغاء
+            </button>
+          </div>
+        </div>
+
+        <!-- Action Buttons: National Teams, JSON Backup & Publish -->
+        <div class="flex items-center gap-2">
+          <a href="#national-teams-section" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-brand-900 bg-brand-50 hover:bg-brand-100 border border-purple-200 transition-colors">
+            <span>المنتخبات</span>
+          </a>
+
+          <button
+            id="exportJsonBtn"
+            type="button"
+            title="تصدير نسخة احتياطية JSON"
+            class="hidden lg:inline-flex items-center gap-1 px-3 py-2.5 rounded-xl text-xs font-extrabold text-brand-900 bg-brand-50 hover:bg-brand-100 border border-purple-200 transition-colors cursor-pointer"
+          >
+            <span>تصدير</span>
+          </button>
+
+          <button
+            id="importJsonTriggerBtn"
+            type="button"
+            title="استيراد ملف JSON"
+            class="hidden lg:inline-flex items-center gap-1 px-3 py-2.5 rounded-xl text-xs font-extrabold text-brand-900 bg-brand-50 hover:bg-brand-100 border border-purple-200 transition-colors cursor-pointer"
+          >
+            <span>استيراد</span>
+          </button>
+          <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
+
+          <button
+            id="openPublishModalBtn"
+            type="button"
+            class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm font-extrabold text-white bg-brand-900 hover:bg-brand-700 active:scale-[0.98] shadow-purple-md transition-all cursor-pointer"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>نشر</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Search Row -->
+      <div class="pb-3 md:hidden">
+        <div class="relative w-full">
+          <input
+            id="mobileSearchInput"
+            type="text"
+            placeholder="ابحث عن دوري، منتخب أو مباراة..."
+            class="w-full rounded-xl bg-brand-50 border border-purple-200 py-2 pr-9 pl-3 text-sm font-semibold text-brand-900 placeholder:text-brand-700/60 focus:outline-none focus:border-brand-700 focus:bg-white"
+          />
+          <svg class="w-4 h-4 text-brand-700 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.35-4.35" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALL LEAGUES & NATIONAL TEAMS BAR ("كل الدوريات والمنتخبات في الأعلى") -->
+    <div class="bg-brand-50 border-t border-purple-200">
+      <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 relative flex items-center">
+        <!-- Scroll Right Button (Desktop) -->
+        <button
+          id="scrollLeaguesRight"
+          type="button"
+          aria-label="تمرير الدوريات لليمين"
+          class="hidden lg:flex items-center justify-center w-8 h-8 rounded-full bg-white border border-purple-200 text-brand-900 hover:bg-brand-900 hover:text-white transition-colors shrink-0 ml-2 shadow-sm"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </button>
+
+        <!-- Horizontal Leagues & National Teams Strip -->
+        <nav
+          id="leaguesNavStrip"
+          aria-label="الدوريات والبطولات والمنتخبات"
+          class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-2.5 flex-1"
+        >
+          <!-- Populated dynamically by JS -->
+        </nav>
+
+        <!-- Scroll Left Button (Desktop) -->
+        <button
+          id="scrollLeaguesLeft"
+          type="button"
+          aria-label="تمرير الدوريات لليسار"
+          class="hidden lg:flex items-center justify-center w-8 h-8 rounded-full bg-white border border-purple-200 text-brand-900 hover:bg-brand-900 hover:text-white transition-colors shrink-0 mr-2 shadow-sm"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Active Filter Banner (Shown only when user selects a specific league/team or search) -->
+  <div id="activeFilterBanner" class="hidden bg-brand-900 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3 text-sm">
+      <div class="flex items-center gap-2 font-bold">
+        <span class="inline-block w-2 h-2 rounded-full bg-purple-300"></span>
+        <span>التركيز الحالي على:</span>
+        <span id="activeFilterLabel" class="px-2.5 py-0.5 rounded-lg bg-white/15 text-white font-extrabold"></span>
+        <span id="activeFilterCount" class="text-purple-200 text-xs font-semibold"></span>
+      </div>
+      <button
+        id="resetFilterBtn"
+        type="button"
+        class="px-3 py-1 rounded-lg bg-white text-brand-900 hover:bg-purple-100 text-xs font-extrabold transition-colors cursor-pointer"
+      >
+        عرض الكل
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT WRAPPER -->
+  <main id="top" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 space-y-10">
+
+    <!-- SECTION 1: HERO SHOWCASE ("الصورة الكبيرة لأهم مباريات اليوم") + TODAY'S MATCHES -->
+    <section aria-label="أهم مباريات اليوم" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <!-- Big Featured Match Card (7 Cols on LG) -->
+      <div class="lg:col-span-7 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-7 rounded-full bg-brand-900"></span>
+            <h1 class="text-xl sm:text-2xl font-black text-brand-900">قمة اليوم الكبرى</h1>
+          </div>
+          <div class="flex items-center gap-1.5 bg-brand-50 p-1 rounded-xl border border-purple-200">
+            <button data-hero-idx="0" class="hero-switcher-btn px-3 py-1 rounded-lg text-xs font-extrabold bg-brand-900 text-white transition-all cursor-pointer">المباراة الرئيسية</button>
+            <button data-hero-idx="1" class="hero-switcher-btn px-3 py-1 rounded-lg text-xs font-extrabold text-brand-900 hover:bg-brand-100 transition-all cursor-pointer">قمة عربية</button>
+            <button data-hero-idx="2" class="hero-switcher-btn px-3 py-1 rounded-lg text-xs font-extrabold text-brand-900 hover:bg-brand-100 transition-all cursor-pointer">قمة دولية</button>
+          </div>
+        </div>
+
+        <div id="heroMatchContainer" class="relative flex-1 rounded-3xl overflow-hidden border border-purple-200 shadow-purple-lg bg-brand-950 min-h-[380px] sm:min-h-[430px] flex flex-col justify-between">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Today's Matches & Live Scoreboard Panel (5 Cols on LG) -->
+      <div class="lg:col-span-5 flex flex-col bg-brand-50 rounded-3xl border border-purple-200 p-4 sm:p-5 shadow-purple-sm">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-purple-200">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-brand-700 animate-live-dot"></span>
+            <h2 class="text-lg sm:text-xl font-black text-brand-900">مباريات اليوم والنتائج</h2>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button
+              id="openAddMatchBtn"
+              type="button"
+              class="px-2.5 py-1 rounded-lg bg-brand-900 hover:bg-brand-700 text-white text-xs font-extrabold transition-colors cursor-pointer"
+            >
+              + مباراة
+            </button>
+            <span id="matchesCountBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-white text-brand-900 border border-purple-200"></span>
+          </div>
+        </div>
+
+        <!-- Status Tabs: الكل، مباشر، قادم، منتهي -->
+        <div class="grid grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl border border-purple-200 mt-3 mb-3">
+          <button type="button" data-match-filter="ALL" class="match-tab-btn py-1.5 rounded-xl text-xs font-extrabold bg-brand-900 text-white transition-colors cursor-pointer">الكل</button>
+          <button type="button" data-match-filter="LIVE" class="match-tab-btn py-1.5 rounded-xl text-xs font-extrabold text-brand-900 hover:bg-brand-50 transition-colors cursor-pointer">مباشر</button>
+          <button type="button" data-match-filter="UPCOMING" class="match-tab-btn py-1.5 rounded-xl text-xs font-extrabold text-brand-900 hover:bg-brand-50 transition-colors cursor-pointer">قادم</button>
+          <button type="button" data-match-filter="FINISHED" class="match-tab-btn py-1.5 rounded-xl text-xs font-extrabold text-brand-900 hover:bg-brand-50 transition-colors cursor-pointer">منتهي</button>
+        </div>
+
+        <!-- Matches List -->
+        <div id="todayMatchesList" class="space-y-2.5 overflow-y-auto max-h-[345px] pr-0.5 flex-1">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: NEWS, LEAGUES, TRANSFERS & EDITORIAL FEED -->
+    <section aria-label="الأخبار والتغطيات الرياضية" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <!-- Main News & Articles Column (8 Cols on LG) -->
+      <div class="lg:col-span-8 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-purple-200 pb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-7 rounded-full bg-brand-900"></span>
+            <h2 class="text-xl sm:text-2xl font-black text-brand-900">أحدث الأخبار والتقارير</h2>
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div id="newsCategoryPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+            <button type="button" data-category="الكل" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-brand-900 text-white shrink-0 cursor-pointer">الكل</button>
+            <button type="button" data-category="الدوريات" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-brand-50 text-brand-900 hover:bg-brand-100 border border-purple-200 shrink-0 cursor-pointer">الدوريات</button>
+            <button type="button" data-category="المنتخبات" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-brand-50 text-brand-900 hover:bg-brand-100 border border-purple-200 shrink-0 cursor-pointer">المنتخبات</button>
+            <button type="button" data-category="انتقالات" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-brand-50 text-brand-900 hover:bg-brand-100 border border-purple-200 shrink-0 cursor-pointer">انتقالات</button>
+            <button type="button" data-category="تحليلات" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-brand-50 text-brand-900 hover:bg-brand-100 border border-purple-200 shrink-0 cursor-pointer">تحليلات</button>
+          </div>
+        </div>
+
+        <!-- News Cards Grid -->
+        <div id="newsFeedGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyNewsState" class="hidden rounded-3xl bg-brand-50 border border-purple-200 p-8 text-center space-y-3">
+          <p class="text-lg font-extrabold text-brand-900">لا توجد أخبار مطابقة للفلتر أو البحث الحالي</p>
+          <p class="text-sm font-semibold text-brand-700">يمكنك إعادة ضبط الفلاتر أو نشر خبر جديد مباشرة عبر زر "نشر".</p>
+          <button id="emptyResetBtn" type="button" class="px-4 py-2 rounded-xl bg-brand-900 text-white text-sm font-bold hover:bg-brand-700 cursor-pointer">
+            عرض جميع الأخبار
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Sidebar: Standings Table + Transfers Wire (4 Cols on LG) -->
+      <aside class="lg:col-span-4 space-y-6">
+        <!-- Standings Widget -->
+        <div class="rounded-3xl bg-white border border-purple-200 p-4 sm:p-5 shadow-purple-sm">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="text-lg font-black text-brand-900 flex items-center gap-2">
+              <span class="w-2 h-5 rounded-full bg-brand-900"></span>
+              جدول الترتيب
+            </h3>
+            <span class="text-xs font-bold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-lg border border-purple-200">الموسم الحالي</span>
+          </div>
+
+          <!-- League Selector for Standings -->
+          <select
+            id="standingsLeagueSelect"
+            aria-label="اختر الدوري لعرض جدول الترتيب"
+            class="w-full mb-3 rounded-xl bg-brand-50 border border-purple-200 px-3 py-2 text-sm font-extrabold text-brand-900 focus:outline-none focus:border-brand-700 cursor-pointer"
+          >
+            <!-- Populated by JS -->
+          </select>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-right border-collapse">
+  <!-- PUBLISH / EDIT ARTICLE MODAL ("نشر أو تعديل خبر وتقرير رياضي") -->
+  <div id="publishModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="publishModalTitle">
+    <div class="bg-white rounded-3xl border border-purple-200 shadow-purple-lg w-full max-w-2xl max-h-[92vh] overflow-y-auto">
+      <div class="sticky top-0 bg-white border-b border-purple-200 px-5 py-4 flex items-center justify-between z-10">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-6 rounded-full bg-brand-900"></span>
+          <h3 id="publishModalTitle" class="text-lg sm:text-xl font-black text-brand-900">نشر خبر أو تقرير رياضي جديد</h3>
+        </div>
+        <button id="closePublishModalBtn" type="button" aria-label="إغلاق نافذة النشر" class="w-9 h-9 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-900 flex items-center justify-center font-black cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <form id="publishForm" class="p-5 space-y-4">
+        <input id="editingArticleId" type="hidden" value="" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="postCategory" class="block text-xs font-extrabold text-brand-900 mb-1.5">التصنيف</label>
+            <select id="postCategory" required class="w-full rounded-xl bg-brand-50 border border-purple-200 px-3.5 py-2.5 text-sm font-bold text-brand-900 focus:outline-none focus:border-brand-700">
+              <option value="الدوريات">الدوريات</option>
+              <option value="المنتخبات">المنتخبات</option>
+              <option value="تقرير مباراة">تقرير مباراة</option>
+              <option value="انتقالات">انتقالات</option>
+              <option value="تحليلات">تحليلات</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="postLeague" class="block text-xs font-extrabold text-brand-900 mb-1.5">الدوري أو المنتخب</label>
+            <select id="postLeague" required class="w-full rounded-xl bg-brand-50 border border-purple-200 px-3.5 py-2.5 text-sm font-bold text-brand-900 focus:outline-none focus:border-brand-700">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-brand-50 p-3.5 rounded-2xl border border-purple-200">
+          <div>
+            <label for="postMatchScore" class="block text-xs font-extrabold text-brand-900 mb-1.5">نتيجة المباراة (اختياري للتقارير)</label>
+            <input
+              id="postMatchScore"
+              type="text"
+              placeholder="مثال: 2 - 1"
+              class="w-full rounded-xl bg-white border border-purple-200 px-3.5 py-2 text-sm font-bold text-brand-900 placeholder:text-brand-700/50 focus:outline-none focus:border-brand-700"
+            />
+          </div>
+
+          <div>
+            <label for="postMatchStatus" class="block text-xs font-extrabold text-brand-900 mb-1.5">حالة التغطية / المباراة</label>
+            <select id="postMatchStatus" class="w-full rounded-xl bg-white border border-purple-200 px-3.5 py-2 text-sm font-bold text-brand-900 focus:outline-none focus:border-brand-700">
+              <option value="">بدون حالة مباراة</option>
+              <option value="مباشر">مباشر</option>
+              <option value="قادم">قادم</option>
+              <option value="منتهي">منتهي</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="postTitle" class="block text-xs font-extrabold text-brand-900 mb-1.5">عنوان الخبر أو التقرير</label>
+          <input
+            id="postTitle"
+            type="text"
+            required
+            placeholder="مثال: فوز حاسم في الدقائق الأخيرة يقرب الفريق من صدارة الترتيب"
+            class="w-full rounded-xl bg-brand-50 border border-purple-200 px-3.5 py-2.5 text-sm font-bold text-brand-900 placeholder:text-brand-700/50 focus:outline-none focus:border-brand-700 focus:bg-white"
+          />
+        </div>
+
+        <div>
+          <label for="postSummary" class="block text-xs font-extrabold text-brand-900 mb-1.5">ملخص سريع</label>
+          <input
+            id="postSummary"
+            type="text"
+            required
+            placeholder="موجز واضح في سطر أو سطرين يوضح أبرز تفاصيل الخبر"
+            class="w-full rounded-xl bg-brand-50 border border-purple-200 px-3.5 py-2.5 text-sm font-semibold text-brand-900 placeholder:text-brand-700/50 focus:outline-none focus:border-brand-700 focus:bg-white"
+          />
+        </div>
+
+        <div>
+          <label for="postBody" class="block text-xs font-extrabold text-brand-900 mb-1.5">تفاصيل الخبر أو التقرير الكامل</label>
+          <textarea
+            id="postBody"
+            rows="4"
+            required
+            placeholder="اكتب التفاصيل الكاملة للخبر الرياضي، أبرز مجريات اللقاء أو مستجدات المنتخب..."
+            class="w-full rounded-xl bg-brand-50 border border-purple-200 px-3.5 py-2.5 text-sm font-semibold text-brand-900 placeholder:text-brand-700/50 focus:outline-none focus:border-brand-700 focus:bg-white"
+          ></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="postAuthor" class="block text-xs font-extrabold text-brand-900 mb-1.5">اسم الكاتب / المحرر</label>
+            <input
+              id="postAuthor"
+              type="text"
+              value="هيئة تحرير رياضة كوم"
+              class="w-full rounded-xl bg-brand-50 border border-purple-200 px-3.5 py-2.5 text-sm font-bold text-brand-900 focus:outline-none focus:border-brand-700 focus:bg-white"
+            />
+          </div>
+
+          <div>
+            <label for="postImagePreset" class="block text-xs font-extrabold text-brand-900 mb-1.5">صورة الغلاف (اختيار جاهز أو رابط مباشر)</label>
+            <select id="postImagePreset" class="w-full rounded-xl bg-brand-50 border border-purple-200 px-3.5 py-2.5 text-sm font-bold text-brand-900 focus:outline-none focus:border-brand-700">
+              <option value="https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1000&q=80">أرضية الملعب والأنوار الكاشفة</option>
+              <option value="https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1000&q=80">مدرجات الجماهير والمباريات الكبرى</option>
+              <option value="https://images.unsplash.com/photo-1518091043644-c1d4457512c6?auto=format&fit=crop&w=1000&q=80">كرة القدم واللعب التكتيكي</option>
+              <option value="https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?auto=format&fit=crop&w=1000&q=80">منافسات البطولات والمنتخبات</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="postCustomImageUrl" class="block text-xs font-extrabold text-brand-900 mb-1.5">رابط صورة مخصص (اختياري — يتجاوز الاختيار الجاهز عند إدخاله)</label>
+          <input
+            id="postCustomImageUrl"
+            type="url"
+            placeholder="https://example.com/match-photo.jpg"
+            class="w-full rounded-xl bg-brand-50 border border-purple-200 px-3.5 py-2 text-sm font-semibold text-brand-900 placeholder:text-brand-700/50 focus:outline-none focus:border-brand-700 focus:bg-white"
+          />
+        </div>
+
+        <div class="pt-3 border-t border-purple-200 flex items-center justify-end gap-3">
+          <button type="button" id="cancelPublishBtn" class="px-4 py-2.5 rounded-xl text-sm font-extrabold text-brand-900 bg-brand-50 hover:bg-brand-100 border border-purple-200 cursor-pointer">
+            إلغاء
+          </button>
+          <button id="submitPublishBtn" type="submit" class="px-6 py-2.5 rounded-xl text-sm font-extrabold text-white bg-brand-900 hover:bg-brand-700 shadow-purple-md cursor-pointer">
+            نشر الآن
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MATCH COMPOSER / LIVE SCORE EDITOR MODAL -->
+  <div id="matchModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="matchModalTitle">
+    <div class="bg-white rounded-3xl border border-purple-200 shadow-purple-lg w-full max-w-lg max-h-[92vh] overflow-y-auto">
+      <div class="sticky top-0 bg-white border-b border-purple-200 px-5 py-4 flex items-center justify-between z-10">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-6 rounded-full bg-brand-900"></span>
+          <h3 id="matchModalTitle" class="text-lg font-black text-brand-900">إضافة أو تحديث نتيجة مباراة</h3>
+        </div>
+        <button id="closeMatchModalBtn" type="button" aria-label="إغلاق نافذة المباريات" class="w-9 h-9 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-900 flex items-center justify-center font-black cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <form id="matchForm" class="p-5 space-y-4">
+        <input id="editingMatchId" type="hidden" value="" />
+
+        <div>
+          <label for="matchLeagueSelect" class="block text-xs font-extrabold text-brand-900 mb-1.5">البطولة / الدوري / المنتخب</label>
+          <select id="matchLeagueSelect" required class="w-full rounded-xl bg-brand-50 border border-purple-200 px-3.5 py-2.5 text-sm font-bold text-brand-900 focus:outline-none focus:border-brand-700">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="matchHomeTeam" class="block text-xs font-extrabold text-brand-900 mb-1.5">الفريق الأول (صاحب الأرض)</label>
+            <input id="matchHomeTeam" type="text" required placeholder="مثال: مولودية الجزائر" class="w-full rounded-xl bg-brand-50 border border-purple-200 px-3 py-2 text-sm font-bold text-brand-900 focus:outline-none focus:border-brand-700 focus:bg-white" />
+          </div>
+          <div>
+            <label for="matchAwayTeam" class="block text-xs font-extrabold text-brand-900 mb-1.5">الفريق الثاني (الضيف)</label>
+            <input id="matchAwayTeam" type="text" required placeholder="مثال: شباب بلوزداد" class="w-full rounded-xl bg-brand-50 border border-purple-200 px-3 py-2 text-sm font-bold text-brand-900 focus:outline-none focus:border-brand-700 focus:bg-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label for="matchScoreInput" class="block text-xs font-extrabold text-brand-900 mb-1.5">النتيجة</label>
+            <input id="matchScoreInput" type="text" required value="VS" placeholder="2 - 1" class="w-full rounded-xl bg-brand-50 border border-purple-200 px-3 py-2 text-sm font-black text-center text-brand-900 focus:outline-none focus:border-brand-700 focus:bg-white" />
+          </div>
+          <div>
+            <label for="matchStatusSelect" class="block text-xs font-extrabold text-brand-900 mb-1.5">الحالة</label>
+            <select id="matchStatusSelect" class="w-full rounded-xl bg-brand-50 border border-purple-200 px-3 py-2 text-sm font-bold text-brand-900 focus:outline-none focus:border-brand-700">
+              <option value="UPCOMING">قادم</option>
+              <option value="LIVE">مباشر</option>
+              <option value="FINISHED">منتهي</option>
+            </select>
+          </div>
+          <div>
+            <label for="matchMetaInput" class="block text-xs font-extrabold text-brand-900 mb-1.5">الدقيقة / التوقيت</label>
+            <input id="matchMetaInput" type="text" required value="20:00" placeholder="74' أو 20:00" class="w-full rounded-xl bg-brand-50 border border-purple-200 px-3 py-2 text-sm font-bold text-center text-brand-900 focus:outline-none focus:border-brand-700 focus:bg-white" />
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-purple-200 flex items-center justify-end gap-2">
+          <button type="button" id="cancelMatchBtn" class="px-4 py-2 rounded-xl text-sm font-extrabold text-brand-900 bg-brand-50 hover:bg-brand-100 border border-purple-200 cursor-pointer">
+            إلغاء
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-extrabold text-white bg-brand-900 hover:bg-brand-700 cursor-pointer">
+            حفظ المباراة
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ARTICLE READER MODAL -->
+  <div id="articleModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="articleModalTitle">
+    <div class="bg-white rounded-3xl border border-purple-200 shadow-purple-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+      <div class="sticky top-0 bg-white border-b border-purple-200 px-5 py-3.5 flex items-center justify-between z-10">
+        <div class="flex items-center gap-2">
+          <span id="articleModalBadge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-brand-50 text-brand-900 border border-purple-200"></span>
+          <span id="articleModalLeague" class="text-xs font-extrabold text-brand-700"></span>
+        </div>
+        <button id="closeArticleModalBtn" type="button" aria-label="إغلاق المقال" class="w-9 h-9 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-900 flex items-center justify-center font-black cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div id="articleModalContent" class="p-5 sm:p-6 space-y-4">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION DATA & INTERACTIVE LOGIC -->
+  <script>
+    // =========================================================================
+    // 1. ALL LEAGUES & NATIONAL TEAMS ("كل الدوريات والمنتخبات")
+    // =========================================================================
+    const LEAGUES_AND_TEAMS = [
+      { id: 'ALL', name: 'جميع البطولات', group: 'عام' },
+      // الدوريات الأوروبية والعالمية
+      { id: 'الدوري الإنجليزي الممتاز', name: 'الدوري الإنجليزي الممتاز', group: 'دوريات' },
+      { id: 'الدوري الإسباني', name: 'الدوري الإسباني', group: 'دوريات' },
+      { id: 'الدوري الإيطالي', name: 'الدوري الإيطالي', group: 'دوريات' },
+      { id: 'الدوري الألماني', name: 'الدوري الألماني', group: 'دوريات' },
+      { id: 'الدوري الفرنسي', name: 'الدوري الفرنسي', group: 'دوريات' },
+      { id: 'دوري أبطال أوروبا', name: 'دوري أبطال أوروبا', group: 'دوريات' },
+      { id: 'دوري روشن السعودي', name: 'دوري روشن السعودي', group: 'عربية' },
+      { id: 'الدوري الجزائري', name: 'الدوري الجزائري', group: 'عربية' },
+      { id: 'البطولة المغربية', name: 'البطولة المغربية', group: 'عربية' },
+      { id: 'الدوري المصري', name: 'الدوري المصري', group: 'عربية' },
+      // المنتخبات الوطنية
+      { id: 'المنتخب الجزائري', name: 'المنتخب الجزائري', group: 'منتخبات' },
+      { id: 'المنتخب المغربي', name: 'المنتخب المغربي', group: 'منتخبات' },
+      { id: 'منتخب مصر', name: 'منتخب مصر', group: 'منتخبات' },
+      { id: 'منتخب السعودية', name: 'منتخب السعودية', group: 'منتخبات' },
+      { id: 'منتخب تونس', name: 'منتخب تونس', group: 'منتخبات' },
+      { id: 'منتخب فرنسا', name: 'منتخب فرنسا', group: 'منتخبات' },
+      { id: 'منتخب الأرجنتين', name: 'منتخب الأرجنتين', group: 'منتخبات' },
+      { id: 'منتخب إسبانيا', name: 'منتخب إسبانيا', group: 'منتخبات' },
+      { id: 'منتخب البرازيل', name: 'منتخب البرازيل', group: 'منتخبات' },
+      { id: 'منتخب إنجلترا', name: 'منتخب إنجلترا', group: 'منتخبات' }
+    ];
+
+    // =========================================================================
+    // 2. HERO MATCHES DATA ("الصورة الكبيرة لأهم مباريات اليوم")
+    // =========================================================================
+    const HERO_MATCHES = [
+      {
+        id: 'hero-1',
+        badge: 'قمة الجولة • مباشر الآن',
+        competition: 'الدوري الإنجليزي الممتاز',
+        stadium: 'ملعب الاتحاد — مانشستر',
+        timeLabel: 'الشوط الثاني • 68\'',
+        homeTeam: 'مانشستر سيتي',
+        awayTeam: 'أرسنال',
+        score: '2 - 1',
+        lineupNote: 'التشكيل الأساسي: هالاند، دي بروين، رودري — ضد ساكا، أوديغارد، رايس',
+        headline: 'صراع الصدارة والهيمنة التكتيكية في قمة إنجلترا الكبرى',
+        subheadline: 'إيقاع سريع وضغط عالٍ من الجانبين مع أفضلية رقمية لأصحاب الأرض في الشوط الثاني وسط حضور جماهيري كامل.',
+        image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1400&q=85',
+        fallbackImage: 'https://placehold.co/1200x650/2E1065/FFFFFF?text=Manchester+City+vs+Arsenal'
+      },
+      {
+        id: 'hero-2',
+        badge: 'مواجهة عربية من العيار الثقيل',
+        competition: 'دوري روشن السعودي',
+        stadium: 'ملعب المملكة أرينا — الرياض',
+        timeLabel: 'اليوم • 20:00',
+        homeTeam: 'الهلال',
+        awayTeam: 'الاتحاد',
+        score: 'VS',
+        lineupNote: 'أبرز الأسماء المنتظرة: ميتروفيتش، سافيتش، سالم الدوسري — ضد بنزيما، كانتي، فابينيو',
+        headline: 'كلاسيكو الكرة السعودية في ليلة كروية استثنائية بالرياض',
+        subheadline: 'مواجهة منتظرة بين كتيبة نجوم الهلال والاتحاد في اختبار حقيقي لحسابات القمة والمنافسة على اللقب.',
+        image: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1400&q=85',
+        fallbackImage: 'https://placehold.co/1200x650/2E1065/FFFFFF?text=Al+Hilal+vs+Al+Ittihad'
+      },
+      {
+        id: 'hero-3',
+        badge: 'قمة المنتخبات العالمية',
+        competition: 'منتخب فرنسا',
+        stadium: 'ملعب لوسيل الدولي',
+        timeLabel: 'الليلة • 21:00',
+        homeTeam: 'منتخب فرنسا',
+        awayTeam: 'منتخب الأرجنتين',
+        score: 'VS',
+        lineupNote: 'تشكيلة متوقعة: مبابي، غريزمان، تشواميني — ضد ميسي، ماك أليستر، لاوتارو',
+        headline: 'مواجهة كبرى بين منتخب فرنسا ومنتخب الأرجنتين تحت الأضواء',
+        subheadline: 'حسابات التشكيل الأساسي والسرعات الهجومية تتصدر المشهد قبل صافرة البداية في لقاء المنتخبات الكبير.',
+        image: 'https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?auto=format&fit=crop&w=1400&q=85',
+        fallbackImage: 'https://placehold.co/1200x650/2E1065/FFFFFF?text=France+vs+Argentina'
+      }
+    ];
+
+    // =========================================================================
+    // 3. TODAY'S MATCHES SCHEDULE ("مباريات اليوم والنتائج")
+    // =========================================================================
+    const DEFAULT_MATCHES = [
+      { id: 'm1', league: 'الدوري الإنجليزي الممتاز', home: 'مانشستر سيتي', away: 'أرسنال', score: '2 - 1', status: 'LIVE', meta: '68\'' },
+      { id: 'm2', league: 'الدوري الإسباني', home: 'ريال مدريد', away: 'أتلتيكو مدريد', score: '1 - 1', status: 'LIVE', meta: '54\'' },
+      { id: 'm3', league: 'دوري روشن السعودي', home: 'الهلال', away: 'الاتحاد', score: 'VS', status: 'UPCOMING', meta: '20:00' },
+      { id: 'm4', league: 'الدوري الجزائري', home: 'مولودية الجزائر', away: 'شباب بلوزداد', score: '2 - 0', status: 'FINISHED', meta: 'منتهي' },
+      { id: 'm5', league: 'البطولة المغربية', home: 'الرجاء الرياضي', away: 'الجيش الملكي', score: '1 - 0', status: 'FINISHED', meta: 'منتهي' },
+      { id: 'm6', league: 'الدوري المصري', home: 'الأهلي', away: 'الزمالك', score: 'VS', status: 'UPCOMING', meta: '19:00' },
+      { id: 'm7', league: 'الدوري الإيطالي', home: 'إنتر ميلان', away: 'يوفنتوس', score: 'VS', status: 'UPCOMING', meta: '20:45' },
+      { id: 'm8', league: 'المنتخب الجزائري', home: 'المنتخب الجزائري', away: 'منتخب تونس', score: '2 - 1', status: 'FINISHED', meta: 'منتهي' }
+    ];
+
+    // =========================================================================
+    // 4. INITIAL NEWS ARTICLES ("آخر الأخبار والتقارير")
+    // =========================================================================
+    const DEFAULT_NEWS = [
+      {
+        id: 'news-1',
+        category: 'الدوريات',
+        league: 'الدوري الإنجليزي الممتاز',
+        matchScore: '2 - 1',
+        matchStatus: 'مباشر',
+        title: 'سباق الصدارة في الدوري الإنجليزي الممتاز يبلغ ذروته مع اشتداد المنافسة',
+        summary: 'تقارب النقاط بين فرق المقدمة يجعل كل جولة بمثابة نهائي مبكر في صراع اللقب والمقاعد الأوروبية.',
+        body: 'يشهد الدوري الإنجليزي الممتاز هذا الموسم واحداً من أكثر السباقات تنافسية على القمة، حيث تتقارب الفوارق النقطية وتلعب التفاصيل الصغيرة دوراً حاسماً في حسم المواجهات المباشرة.\n\nالمدربون يعتمدون على المداورة الذكية بين البطولات المحلية والقارية للحفاظ على الجاهزية البدنية، بينما تبرز جودة الخطوط الهجومية في حسم اللقاءات المغلقة.',
+        author: 'مكتب التحرير الرياضي',
+        time: 'منذ 25 دقيقة',
+        isUserCreated: false,
+        image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=900&q=80',
+        fallbackImage: 'https://placehold.co/800x500/2E1065/FFFFFF?text=Premier+League'
+      },
+      {
+        id: 'news-2',
+        category: 'المنتخبات',
+        league: 'المنتخب الجزائري',
+        matchScore: '',
+        matchStatus: '',
+        title: 'المنتخب الجزائري يرفع نسق التحضيرات ويركز على الانسجام التكتيكي',
+        summary: 'الجهاز الفني يضع اللمسات الأخيرة على الخطة الفنية والالتزام الدفاعي قبل الاستحقاقات الدولية المقبلة.',
+        body: 'واصل المنتخب الجزائري تدريباته بتركيز عالٍ وسط أجواء إيجابية بين اللاعبين، حيث ركز الطاقم الفني على التحول السريع من الدفاع إلى الهجوم واستغلال الكرات الثابتة.\n\nوتحظى العناصر الشابة إلى جانب أصحاب الخبرة بمتابعة كبيرة من الجماهير التي تترقب ظهوراً قوياً يعكس طموحات المنتخب.',
+        author: 'قسم المنتخبات',
+        time: 'منذ ساعة',
+        isUserCreated: false,
+        image: 'https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?auto=format&fit=crop&w=900&q=80',
+        fallbackImage: 'https://placehold.co/800x500/2E1065/FFFFFF?text=Algeria+National+Team'
+      },
+      {
+        id: 'news-3',
+        category: 'المنتخبات',
+        league: 'المنتخب المغربي',
+        matchScore: '',
+        matchStatus: '',
+        title: 'المنتخب المغربي يواصل ترسيخ حضوره القوي في التصنيف والمحافل الدولية',
+        summary: 'استقرار المجموعة الفنية والاعتماد على لاعبين متألقين في كبرى الدوريات يمنح المنتخب المغربي أفضليات واضحة.',
+        body: 'يواصل المنتخب المغربي فرض نفسه كأحد أبرز المنتخبات العربية والأفريقية بفضل الاستقرار الفني وتكامل الخطوط، إضافة إلى التطور المستمر لعناصره في الدوريات الأوروبية.\n\nويركز الجهاز الفني على تنويع الحلول الهجومية والحفاظ على الصلابة الجماعية في المواجهات الكبرى.',
+        author: 'متابعة المنتخبات',
+        time: 'منذ ساعتين',
+        isUserCreated: false,
+        image: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=900&q=80',
+        fallbackImage: 'https://placehold.co/800x500/2E1065/FFFFFF?text=Morocco+National+Team'
+      },
+      {
+        id: 'news-4',
+        category: 'الدوريات',
+        league: 'دوري روشن السعودي',
+        matchScore: 'VS',
+        matchStatus: 'قادم',
+        title: 'دوري روشن السعودي يواصل جذب الأنظار بقوة المنافسة وحضور النجوم',
+        summary: 'مواجهات الجولات الأخيرة تكشف عن مستويات فنية مرتفعة وصراع محتدم على مراكز المقدمة.',
+        body: 'يحافظ دوري روشن السعودي على زخمه الكبير بفضل المستويات الفنية العالية والتقارب الكبير بين الأندية المتنافسة على الصدارة والمراكز المؤهلة للبطولات القارية.\n\nوتشهد الملاعب حضوراً جماهيرياً لافتاً يعزز من قيمة المسابقة وتنافسيتها أسبوعاً بعد أسبوع.',
+        author: 'تغطية دوري روشن',
+        time: 'منذ 3 ساعات',
+        isUserCreated: false,
+        image: 'https://images.unsplash.com/photo-1518091043644-c1d4457512c6?auto=format&fit=crop&w=900&q=80',
+        fallbackImage: 'https://placehold.co/800x500/2E1065/FFFFFF?text=Saudi+Pro+League'
+      },
+      {
+        id: 'news-5',
+        category: 'المنتخبات',
+        league: 'منتخب مصر',
+        matchScore: '',
+        matchStatus: '',
+        title: 'منتخب مصر يتابع جاهزية لاعبيه المحليين والمحترفين استعداداً للمرحلة القادمة',
+        summary: 'تنسيق مستمر بين الجهاز الفني لمنتخب مصر والأندية للاطمئنان على الجاهزية البدنية وتفادي الإصابات.',
+        body: 'يولي الجهاز الفني لمنتخب مصر اهتماماً بالغاً بمتابعة مشاركات اللاعبين في الدوري المصري وخارج البلاد، مع تقييم مستمر للمردود البدني والفني.\n\nوتسعى المجموعة إلى بناء توليفة متوازنة تجمع بين الخبرة الدولية والحيوية المطلوبة في المباريات الرسمية.',
+        author: 'مراسل المنتخبات',
+        time: 'منذ 4 ساعات',
+        isUserCreated: false,
+        image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=900&q=80',
+        fallbackImage: 'https://placehold.co/800x500/2E1065/FFFFFF?text=Egypt+National+Team'
+      },
+      {
+        id: 'news-6',
+        category: 'تحليلات',
+        league: 'دوري أبطال أوروبا',
+        matchScore: '',
+        matchStatus: '',
+        title: 'قراءة فنية: كيف تحسم التفاصيل الصغيرة مواجهات دوري أبطال أوروبا؟',
+        summary: 'تحليل لأساليب الضغط العالي، إدارة نسق اللعب، وأهمية دكة البدلاء في الأدوار الحاسمة.',
+        body: 'في دوري أبطال أوروبا لا مجال للأخطاء البسيطة؛ فالفريق القادر على التحكم بإيقاع اللعب وتقليص المساحات بين خطوطه يمتلك اليد العليا في حسم المواعيد الكبرى.\n\nكما أصبحت التبديلات في آخر عشرين دقيقة عاملاً فارقاً يقلب موازين المباريات ويمنح المدربين حلولاً إضافية.',
+        author: 'التحليل الفني — رياضة كوم',
+        time: 'منذ 5 ساعات',
+        isUserCreated: false,
+        image: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=900&q=80',
+        fallbackImage: 'https://placehold.co/800x500/2E1065/FFFFFF?text=UEFA+Champions+League'
+      }
+    ];
+
+    // =========================================================================
+    // 5. STANDINGS DATA ("جداول الترتيب")
+    // =========================================================================
+    const STANDINGS_DATA = {
+      'الدوري الإنجليزي الممتاز': [
+        { pos: 1, team: 'ليفربول', played: 14, w: 11, d: 2, l: 1, gd: '+22', pts: 35 },
+        { pos: 2, team: 'أرسنال', played: 14, w: 9, d: 4, l: 1, gd: '+18', pts: 31 },
+        { pos: 3, team: 'مانشستر سيتي', played: 14, w: 9, d: 2, l: 3, gd: '+16', pts: 29 },
+        { pos: 4, team: 'تشيلسي', played: 14, w: 8, d: 4, l: 2, gd: '+13', pts: 28 },
+        { pos: 5, team: 'برايتون', played: 14, w: 7, d: 3, l: 4, gd: '+7', pts: 24 }
+      ],
+      'الدوري الإسباني': [
+        { pos: 1, team: 'برشلونة', played: 15, w: 12, d: 1, l: 2, gd: '+26', pts: 37 },
+        { pos: 2, team: 'ريال مدريد', played: 14, w: 10, d: 3, l: 1, gd: '+20', pts: 33 },
+        { pos: 3, team: 'أتلتيكو مدريد', played: 15, w: 9, d: 5, l: 1, gd: '+14', pts: 32 },
+        { pos: 4, team: 'أتلتيك بيلباو', played: 15, w: 7, d: 5, l: 3, gd: '+9', pts: 26 },
+        { pos: 5, team: 'فياريال', played: 14, w: 7, d: 4, l: 3, gd: '+5', pts: 25 }
+      ],
+      'دوري روشن السعودي': [
+        { pos: 1, team: 'الهلال', played: 12, w: 11, d: 1, l: 0, gd: '+25', pts: 34 },
+        { pos: 2, team: 'الاتحاد', played: 12, w: 11, d: 0, l: 1, gd: '+19', pts: 33 },
+        { pos: 3, team: 'النصر', played: 12, w: 7, d: 4, l: 1, gd: '+12', pts: 25 },
+        { pos: 4, team: 'الشباب', played: 12, w: 7, d: 1, l: 4, gd: '+7', pts: 22 },
+        { pos: 5, team: 'الأهلي', played: 12, w: 6, d: 2, l: 4, gd: '+6', pts: 20 }
+      ],
+      'الدوري الجزائري': [
+        { pos: 1, team: 'مولودية الجزائر', played: 11, w: 7, d: 2, l: 2, gd: '+11', pts: 23 },
+        { pos: 2, team: 'شباب بلوزداد', played: 11, w: 6, d: 2, l: 3, gd: '+8', pts: 20 },
+        { pos: 3, team: 'شبيبة القبائل', played: 11, w: 5, d: 4, l: 2, gd: '+6', pts: 19 },
+        { pos: 4, team: 'اتحاد العاصمة', played: 11, w: 5, d: 3, l: 3, gd: '+5', pts: 18 },
+        { pos: 5, team: 'وفاق سطيف', played: 11, w: 5, d: 2, l: 4, gd: '+3', pts: 17 }
+      ],
+      'الدوري المصري': [
+        { pos: 1, team: 'الأهلي', played: 6, w: 4, d: 2, l: 0, gd: '+8', pts: 14 },
+        { pos: 2, team: 'الزمالك', played: 6, w: 4, d: 1, l: 1, gd: '+6', pts: 13 },
+        { pos: 3, team: 'بيراميدز', played: 6, w: 3, d: 2, l: 1, gd: '+5', pts: 11 },
+        { pos: 4, team: 'المصري', played: 6, w: 3, d: 2, l: 1, gd: '+3', pts: 11 },
+        { pos: 5, team: 'سيراميكا', played: 6, w: 3, d: 1, l: 2, gd: '+2', pts: 10 }
+      ]
+    };
+
+    // =========================================================================
+    // 6. TRANSFERS DATA ("سوق الانتقالات")
+    // =========================================================================
+    const TRANSFERS_DATA = [
+      { player: 'جناح هجومي دولي', move: 'متابعة مكثفة من أندية الدوري الإنجليزي الممتاز', tag: 'متابعة' },
+      { player: 'متوسط ميدان ارتكاز', move: 'مفاوضات متقدمة لتدعيم الخط الخلفي في دوري روشن', tag: 'مفاوضات' },
+      { player: 'ظهير أيسر شاب', move: 'اهتمام أوروبي بعد تألقه في البطولات القارية', tag: 'رصد' },
+      { player: 'مهاجم صريح', move: 'ترقب لفتح باب القيد الشتوي لحسم الصفقة', tag: 'سوق' }
+    ];
+
+    // =========================================================================
+    // 7. NATIONAL TEAMS HUB DATA ("مركز المنتخبات الوطنية")
+    // =========================================================================
+    const NATIONAL_TEAMS = [
+      {
+        name: 'المنتخب الجزائري',
+        confederation: 'أفريقيا • محاربو الصحراء',
+        squad: 'أبرز العناصر: بن سبعيني، آيت نوري، عمورة، بن طالب',
+        nextMatch: 'الاستحقاق الدولي القادم — 20:00',
+        focus: 'التركيز على التحولات الهجومية السريعة والصلابة الدفاعية في التصفيات والبطولات القارية'
+      },
+      {
+        name: 'المنتخب المغربي',
+        confederation: 'أفريقيا • أسود الأطلس',
+        squad: 'أبرز العناصر: حكيمي، براهيم دياز، أوناحي، النصيري',
+        nextMatch: 'معسكر إعدادي ومواجهة دولية — 21:00',
+        focus: 'الاستقرار التكتيكي والضغط المنظم في وسط الميدان ضمن البطولات القارية والعالمية'
+      },
+      {
+        name: 'منتخب مصر',
+        confederation: 'أفريقيا • الفراعنة',
+        squad: 'أبرز العناصر: محمد صلاح، عمر مرموش، إمام عاشور، الشناوي',
+        nextMatch: 'متابعة جاهزية العناصر المحلية والمحترفة',
+        focus: 'توازن الخطوط واستغلال الفرص أمام المرمى في المنافسات الأفريقية والدولية'
+      },
+      {
+        name: 'منتخب السعودية',
+        confederation: 'آسيا • الأخضر',
+        squad: 'أبرز العناصر: سالم الدوسري، فراس البريكان، سعود عبد الحميد، كنو',
+        nextMatch: 'تحضيرات المرحلة المقبلة — 19:30',
+        focus: 'رفع النسق البدني والانضباط التكتيكي الجماعي في الاستحقاقات الآسيوية والعالمية'
+      },
+      {
+        name: 'منتخب تونس',
+        confederation: 'أفريقيا • نسور قرطاج',
+        squad: 'أبرز العناصر: المساكني، العابدي، عيسى العيدوني، حنبعل',
+        nextMatch: 'استعدادات الاستحقاق القادم — 18:00',
+        focus: 'التنظيم الدفاعي والسرعة في المرتدات خلال البطولات الإقليمية والقارية'
+      },
+      {
+        name: 'منتخب فرنسا',
+        confederation: 'أوروبا • الديوك',
+        squad: 'أبرز العناصر: كيليان مبابي، غريزمان، تشواميني، ساليبا',
+        nextMatch: 'قمة دولية مرتقبة — 21:00',
+        focus: 'السرعات الهجومية وتنوع الخيارات الفردية والجماعية في البطولات الأوروبية والعالمية'
+      },
+      {
+        name: 'منتخب الأرجنتين',
+        confederation: 'أمريكا الجنوبية • التانغو',
+        squad: 'أبرز العناصر: ليونيل ميسي، ماك أليستر، لاوتارو مارتينيز، إيميليانو مارتينيز',
+        nextMatch: 'مواجهة دولية كبرى — 21:00',
+        focus: 'الاستحواذ المنظم والخبرة في إدارة المباريات الكبيرة والبطولات الدولية'
+      },
+      {
+        name: 'منتخب إسبانيا',
+        confederation: 'أوروبا • لا روخا',
+        squad: 'أبرز العناصر: لامين يامال، رودري، نيكو ويليامز، بيدري',
+        nextMatch: 'استعدادات البطولات الدولية — 20:45',
+        focus: 'الضغط العالي واللعب الجماعي السريع على الأطراف'
+      },
+      {
+        name: 'منتخب البرازيل',
+        confederation: 'أمريكا الجنوبية • السيليساو',
+        squad: 'أبرز العناصر: فينيسيوس جونيور، رودريغو، برونو غيماريش، أليسون',
+        nextMatch: 'مباراة دولية مرتقبة — 22:00',
+        focus: 'الفاعلية الهجومية والانضباط التكتيكي في التصفيات والبطولات الكبرى'
+      },
+      {
+        name: 'منتخب إنجلترا',
+        confederation: 'أوروبا • الأسود الثلاثة',
+        squad: 'أبرز العناصر: هاري كين، جود بيلينغهام، بوكايو ساكا، ديكلان رايس',
+        nextMatch: 'مواجهة دولية — 20:45',
+        focus: 'التحكم بإيقاع اللعب وتعدد الخيارات الهجومية والدفاعية'
+      }
+    ];
+
+    // =========================================================================
+    // 8. STATE MANAGEMENT & LOCAL STORAGE PERSISTENCE
+    // =========================================================================
+    const NEWS_STORAGE_KEY = 'riyada_com_published_news_v2';
+    const MATCHES_STORAGE_KEY = 'riyada_com_matches_v2';
+
+    function loadNews() {
+      try {
+        const saved = localStorage.getItem(NEWS_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (err) {
+        console.error('Error reading news from storage:', err);
+      }
+      return [...DEFAULT_NEWS];
+    }
+
+    function saveNews(list) {
+      try {
+        localStorage.setItem(NEWS_STORAGE_KEY, JSON.stringify(list));
+      } catch (err) {
+        console.error('Error saving news to storage:', err);
+      }
+    }
+
+    function loadMatches() {
+      try {
+        const saved = localStorage.getItem(MATCHES_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (err) {
+        console.error('Error reading matches from storage:', err);
+      }
+      return [...DEFAULT_MATCHES];
+    }
+
+    function saveMatches(list) {
+      try {
+        localStorage.setItem(MATCHES_STORAGE_KEY, JSON.stringify(list));
+      } catch (err) {
+        console.error('Error saving matches to storage:', err);
+      }
+    }
+
+    const state = {
+      selectedLeague: 'ALL',
+      selectedCategory: 'الكل',
+      matchFilter: 'ALL',
+      searchQuery: '',
+      heroIndex: 0,
+      news: loadNews(),
+      matches: loadMatches()
+    };
+
+    // =========================================================================
+    // 9. TOAST NOTIFICATION HELPER & LIVE TICKER
+    // =========================================================================
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto rounded-2xl bg-brand-900 text-white px-4 py-3 text-sm font-extrabold shadow-purple-lg border border-purple-400/30 flex items-center justify-between gap-3 transition-all';
+      toast.innerHTML = `
+        <span>${message}</span>
+        <span class="text-xs px-2 py-0.5 rounded-lg bg-white/15">رياضة كوم</span>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 250);
+      }, 3200);
+    }
+
+    function updateLiveTicker() {
+      const tickerEl = document.getElementById('liveTickerText');
+      const liveMatches = state.matches.filter(m => m.status === 'LIVE');
+      if (liveMatches.length > 0) {
+        tickerEl.textContent = liveMatches
+          .slice(0, 2)
+          .map(m => `${m.home} ${m.score} ${m.away} (${m.meta})`)
+          .join(' • ');
+      } else {
+        tickerEl.textContent = 'متابعة مستمرة للدوريات والمنتخبات على رياضة كوم';
+      }
+    }
+
+    // =========================================================================
+    // 10. RENDER FUNCTIONS
+    // =========================================================================
+    function renderLeaguesBar() {
+      const nav = document.getElementById('leaguesNavStrip');
+      nav.innerHTML = LEAGUES_AND_TEAMS.map(item => {
+        const isActive = state.selectedLeague === item.id;
+        const baseClasses = isActive
+          ? 'bg-brand-900 text-white border-brand-900 shadow-sm'
+          : 'bg-white text-brand-900 border-purple-200 hover:bg-brand-100 hover:border-brand-700';
+        return `
+          <button
+            type="button"
+            data-league="${item.id}"
+            class="league-bar-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-extrabold border whitespace-nowrap shrink-0 transition-all cursor-pointer ${baseClasses}"
+          >
+            ${item.name}
+          </button>
+        `;
+      }).join('');
+
+      nav.querySelectorAll('.league-bar-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const leagueId = btn.getAttribute('data-league');
+          selectLeagueFilter(leagueId);
+        });
+      });
+
+      const leagueOptions = LEAGUES_AND_TEAMS
+        .filter(l => l.id !== 'ALL')
+        .map(l => `<option value="${l.name}">${l.name}</option>`)
+        .join('');
+
+      document.getElementById('postLeague').innerHTML = leagueOptions;
+      document.getElementById('matchLeagueSelect').innerHTML = leagueOptions;
+    }
+
+    function selectLeagueFilter(leagueId) {
+      state.selectedLeague = leagueId;
+      renderLeaguesBar();
+      renderMatches();
+      renderNewsFeed();
+      renderNationalTeamsHub();
+      updateActiveFilterBanner();
+
+      const standingsSelect = document.getElementById('standingsLeagueSelect');
+      if (STANDINGS_DATA[leagueId]) {
+        standingsSelect.value = leagueId;
+        renderStandings(leagueId);
+      }
+    }
+
+    function updateActiveFilterBanner() {
+      const banner = document.getElementById('activeFilterBanner');
+      const label = document.getElementById('activeFilterLabel');
+      const countEl = document.getElementById('activeFilterCount');
+
+      const hasLeague = state.selectedLeague !== 'ALL';
+      const hasSearch = state.searchQuery.trim().length > 0;
+      const hasCategory = state.selectedCategory !== 'الكل';
+
+      if (!hasLeague && !hasSearch && !hasCategory) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      banner.classList.remove('hidden');
+      const parts = [];
+      if (hasLeague) parts.push(state.selectedLeague);
+      if (hasCategory) parts.push(`قسم: ${state.selectedCategory}`);
+      if (hasSearch) parts.push(`بحث: "${state.searchQuery.trim()}"`);
+
+      label.textContent = parts.join(' • ');
+      const matchingNewsCount = getFilteredNews().length;
+      countEl.textContent = `(${matchingNewsCount} خبر)`;
+    }
+
+    function renderHeroMatch() {
+      const match = HERO_MATCHES[state.heroIndex] || HERO_MATCHES[0];
+      const container = document.getElementById('heroMatchContainer');
+
+      container.innerHTML = `
+        <img
+          src="${match.image}"
+          alt="${match.homeTeam} ضد ${match.awayTeam}"
+          onerror="this.onerror=null;this.src='${match.fallbackImage}';"
+          class="absolute inset-0 w-full h-full object-cover object-center"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-brand-950 via-brand-950/75 to-brand-950/35"></div>
+
+        <!-- Top Meta Row -->
+        <div class="relative z-10 p-4 sm:p-6 flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-white text-brand-900 shadow-md">
+            <span class="w-2 h-2 rounded-full bg-brand-700 animate-live-dot"></span>
+            ${match.badge}
+          </span>
+          <span class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-brand-900/90 text-white border border-white/20">
+            ${match.competition}
+          </span>
+        </div>
+
+        <!-- Center Match Scoreboard Box -->
+        <div class="relative z-10 px-4 sm:px-8 my-auto py-4">
+          <div class="rounded-2xl bg-white/95 text-brand-900 p-4 sm:p-5 shadow-purple-lg border border-purple-200 max-w-2xl mx-auto">
+            <div class="flex items-center justify-between text-[11px] sm:text-xs font-extrabold text-brand-700 mb-3">
+              <span>${match.stadium}</span>
+              <span class="px-2.5 py-0.5 rounded-md bg-brand-50 text-brand-900 border border-purple-200">${match.timeLabel}</span>
+            </div>
+
+            <div class="grid grid-cols-3 items-center gap-2 text-center">
+              <div class="flex flex-col items-center gap-1.5">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-brand-50 border border-purple-200 flex items-center justify-center font-black text-brand-900 text-base">
+                  ${match.homeTeam.slice(0, 2)}
+                </div>
+                <span class="text-sm sm:text-lg font-black text-brand-900 leading-tight">${match.homeTeam}</span>
+              </div>
+
+              <div class="flex flex-col items-center justify-center">
+                <div class="px-4 py-2 rounded-2xl bg-brand-900 text-white text-xl sm:text-3xl font-black tracking-wider shadow-md">
+                  ${match.score}
+                </div>
+                <span class="text-[11px] font-bold text-brand-700 mt-1.5">${match.competition}</span>
+              </div>
+
+              <div class="flex flex-col items-center gap-1.5">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-brand-50 border border-purple-200 flex items-center justify-center font-black text-brand-900 text-base">
+                  ${match.awayTeam.slice(0, 2)}
+                </div>
+                <span class="text-sm sm:text-lg font-black text-brand-900 leading-tight">${match.awayTeam}</span>
+              </div>
+            </div>
+
+            <p class="mt-3 pt-2.5 border-t border-purple-100 text-[11px] sm:text-xs font-bold text-brand-700 text-center">
+              ${match.lineupNote}
+            </p>
+          </div>
+        </div>
+
+        <!-- Bottom Headline & CTA -->
+        <div class="relative z-10 p-4 sm:p-6 pt-2 flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-white">
+          <div class="space-y-1 max-w-xl">
+            <h2 class="text-lg sm:text-2xl font-black leading-snug">${match.headline}</h2>
+            <p class="text-xs sm:text-sm font-semibold text-purple-100 leading-relaxed">${match.subheadline}</p>
+          </div>
+          <button
+            type="button"
+            onclick="selectLeagueFilter('${match.competition}')"
+            class="px-4 py-2.5 rounded-xl bg-white text-brand-900 hover:bg-purple-100 text-xs sm:text-sm font-extrabold shrink-0 transition-colors cursor-pointer self-start sm:self-end"
+          >
+            أخبار البطولة
+          </button>
+        </div>
+      `;
+
+      document.querySelectorAll('.hero-switcher-btn').forEach(btn => {
+        const idx = Number(btn.getAttribute('data-hero-idx'));
+        if (idx === state.heroIndex) {
+          btn.className = 'hero-switcher-btn px-3 py-1 rounded-lg text-xs font-extrabold bg-brand-900 text-white transition-all cursor-pointer';
+        } else {
+          btn.className = 'hero-switcher-btn px-3 py-1 rounded-lg text-xs font-extrabold text-brand-900 hover:bg-brand-100 transition-all cursor-pointer';
+        }
+      });
+    }
+
+    function renderMatches() {
+      const listEl = document.getElementById('todayMatchesList');
+      const countBadge = document.getElementById('matchesCountBadge');
+
+      let filtered = state.matches.filter(m => {
+        const statusOk = state.matchFilter === 'ALL' || m.status === state.matchFilter;
+        const leagueOk = state.selectedLeague === 'ALL' || m.league === state.selectedLeague || m.home === state.selectedLeague || m.away === state.selectedLeague;
+        const q = state.searchQuery.trim().toLowerCase();
+        const searchOk = !q || m.home.toLowerCase().includes(q) || m.away.toLowerCase().includes(q) || m.league.toLowerCase().includes(q);
+        return statusOk && leagueOk && searchOk;
+      });
+
+      if (filtered.length === 0 && state.selectedLeague !== 'ALL' && !state.searchQuery.trim()) {
+        filtered = state.matches.filter(m => state.matchFilter === 'ALL' || m.status === state.matchFilter);
+      }
+
+      countBadge.textContent = `${filtered.length} مباريات`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="p-6 text-center text-sm font-bold text-brand-700 bg-white rounded-2xl border border-purple-200">لا توجد مباريات ضمن هذا التصنيف حالياً.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(m => {
+        let badgeStyle = 'bg-brand-50 text-brand-700 border-purple-200';
+        let statusLabel = m.meta;
+
+        if (m.status === 'LIVE') {
+          badgeStyle = 'bg-brand-900 text-white border-brand-900';
+          statusLabel = `مباشر • ${m.meta}`;
+        } else if (m.status === 'FINISHED') {
+          badgeStyle = 'bg-purple-100 text-brand-900 border-purple-200';
+          statusLabel = `منتهي • ${m.meta}`;
+        } else {
+          statusLabel = `قادم • ${m.meta}`;
+        }
+
+        return `
+          <div class="rounded-2xl bg-white border border-purple-200 p-3 hover:border-brand-700 transition-colors space-y-2">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-extrabold">
+              <span class="text-brand-700 truncate max-w-[60%]">${m.league}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md border ${badgeStyle}">${statusLabel}</span>
+                <button
+                  type="button"
+                  onclick="openEditMatchModal('${m.id}')"
+                  title="تحديث النتيجة أو الحالة"
+                  class="px-2 py-0.5 rounded-md bg-brand-50 hover:bg-brand-100 text-brand-900 border border-purple-200 cursor-pointer"
+                >
+                  تحديث
+                </button>
+              </div>
+            </div>
+            <div class="grid grid-cols-7 items-center gap-1 text-xs sm:text-sm font-black text-brand-900">
+              <span class="col-span-3 truncate text-right">${m.home}</span>
+              <span class="col-span-1 text-center px-1.5 py-1 rounded-lg bg-brand-50 border border-purple-200 text-brand-900 text-xs font-black">${m.score}</span>
+              <span class="col-span-3 truncate text-left">${m.away}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateLiveTicker();
+    }
+
+    function getFilteredNews() {
+      return state.news.filter(item => {
+        const catOk = state.selectedCategory === 'الكل' || item.category === state.selectedCategory;
+        const leagueOk = state.selectedLeague === 'ALL' || item.league === state.selectedLeague || (state.selectedLeague.includes('منتخب') && item.category === 'المنتخبات') || (state.selectedLeague.includes('المنتخب') && item.category === 'المنتخبات');
+        const q = state.searchQuery.trim().toLowerCase();
+        const searchOk = !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.summary.toLowerCase().includes(q) ||
+          item.league.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q);
+        return catOk && leagueOk && searchOk;
+      });
+    }
+
+    function renderNewsFeed() {
+      const grid = document.getElementById('newsFeedGrid');
+      const emptyState = document.getElementById('emptyNewsState');
+      const items = getFilteredNews();
+
+      if (items.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        updateActiveFilterBanner();
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = items.map(article => {
+        const matchPill = article.matchScore
+          ? `<span class="px-2.5 py-0.5 rounded-lg text-[11px] font-black bg-brand-50 text-brand-900 border border-purple-200">${article.matchScore}${article.matchStatus ? ` (${article.matchStatus})` : ''}</span>`
+          : '';
+
+        const userActions = article.isUserCreated
+          ? `
+            <div class="flex items-center gap-1.5" onclick="event.stopPropagation()">
+              <button
+                type="button"
+                onclick="openEditArticleModal('${article.id}')"
+                class="px-2.5 py-1 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-900 border border-purple-200 text-[11px] font-extrabold cursor-pointer"
+              >
+                تعديل
+              </button>
+              <button
+                type="button"
+                onclick="deleteUserArticle('${article.id}')"
+                class="px-2.5 py-1 rounded-lg bg-white hover:bg-purple-50 text-brand-700 border border-purple-200 text-[11px] font-extrabold cursor-pointer"
+              >
+                حذف
+              </button>
+            </div>
+          `
+          : '';
+
+        return `
+          <article
+            onclick="openArticleModal('${article.id}')"
+            class="sports-card rounded-3xl bg-white border border-purple-200 hover:border-brand-700 shadow-purple-sm hover:shadow-purple-md overflow-hidden flex flex-col cursor-pointer"
+          >
+            <div class="relative h-48 w-full bg-brand-50 overflow-hidden">
+              <img
+                src="${article.image}"
+                alt="${article.title}"
+                onerror="this.onerror=null;this.src='${article.fallbackImage}';"
+                class="w-full h-full object-cover"
+              />
+              <span class="absolute top-3 right-3 px-3 py-1 rounded-xl text-xs font-extrabold bg-brand-900 text-white shadow">
+                ${article.category}
+              </span>
+            </div>
+
+            <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2 text-xs font-extrabold text-brand-700">
+                  <span class="truncate">${article.league}</span>
+                  <span class="shrink-0">${article.time}</span>
+                </div>
+                ${matchPill ? `<div>${matchPill}</div>` : ''}
+                <h3 class="text-base sm:text-lg font-black text-brand-900 leading-snug line-clamp-2">
+                  ${article.title}
+                </h3>
+                <p class="text-xs sm:text-sm font-semibold text-brand-700/90 leading-relaxed line-clamp-2">
+                  ${article.summary}
+                </p>
+              </div>
+
+              <div class="pt-3 border-t border-purple-100 flex items-center justify-between gap-2 text-xs font-extrabold">
+                <span class="text-brand-700 truncate">${article.author}</span>
+                <div class="flex items-center gap-2 shrink-0">
+                  ${userActions}
+                  <span class="text-brand-900 inline-flex items-center gap-1">
+                    اقرأ المزيد
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <path d="m15 18-6-6 6-6" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      updateActiveFilterBanner();
+    }
+
+    function renderStandingsSelectorAndTable() {
+      const select = document.getElementById('standingsLeagueSelect');
+      const leagueNames = Object.keys(STANDINGS_DATA);
+
+      select.innerHTML = leagueNames.map(name => `<option value="${name}">${name}</option>`).join('');
+      select.value = leagueNames[0];
+      renderStandings(leagueNames[0]);
+
+      select.addEventListener('change', () => {
+        renderStandings(select.value);
+      });
+    }
+
+    function renderStandings(leagueName) {
+      const tbody = document.getElementById('standingsTableBody');
+      const rows = STANDINGS_DATA[leagueName] || [];
+
+      tbody.innerHTML = rows.map(r => {
+        const posBadge = r.pos === 1
+          ? 'bg-brand-900 text-white'
+          : r.pos <= 4
+            ? 'bg-brand-100 text-brand-900'
+            : 'bg-brand-50 text-brand-700';
+
+        return `
+          <tr class="hover:bg-brand-50/70 transition-colors">
+            <td class="py-2.5 pr-2 pl-1">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg text-xs font-black ${posBadge}">${r.pos}</span>
+            </td>
+            <td class="py-2.5 px-2 font-extrabold text-brand-900">${r.team}</td>
+            <td class="py-2.5 px-1 text-center text-brand-700">${r.played}</td>
+            <td class="py-2.5 px-1 text-center text-brand-700" dir="ltr">${r.gd}</td>
+            <td class="py-2.5 pl-2 pr-1 text-center font-black text-brand-900">${r.pts}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderTransfers() {
+      const container = document.getElementById('transfersList');
+      container.innerHTML = TRANSFERS_DATA.map(t => `
+        <div class="rounded-2xl bg-white border border-purple-200 p-3 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-black text-brand-900">${t.player}</span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-brand-50 text-brand-700 border border-purple-200">${t.tag}</span>
+          </div>
+          <p class="text-xs font-semibold text-brand-700 leading-relaxed">${t.move}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderNationalTeamsHub() {
+      const quickPills = document.getElementById('nationalTeamQuickPills');
+      const grid = document.getElementById('nationalTeamsGrid');
+
+      quickPills.innerHTML = NATIONAL_TEAMS.map(t => {
+        const active = state.selectedLeague === t.name;
+        const cls = active
+          ? 'bg-brand-900 text-white border-brand-900'
+          : 'bg-white text-brand-900 hover:bg-brand-900 hover:text-white border-purple-200';
+        return `
+          <button
+            type="button"
+            onclick="selectLeagueFilter('${t.name}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-extrabold border whitespace-nowrap shrink-0 transition-colors cursor-pointer ${cls}"
+          >
+            ${t.name}
+          </button>
+        `;
+      }).join('');
+
+      grid.innerHTML = NATIONAL_TEAMS.map(team => `
+        <div class="sports-card rounded-2xl bg-white border border-purple-200 hover:border-brand-700 p-4 flex flex-col justify-between space-y-3 shadow-purple-sm">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-base font-black text-brand-900">${team.name}</span>
+              <span class="w-8 h-8 rounded-xl bg-brand-50 border border-purple-200 flex items-center justify-center text-xs font-black text-brand-900">
+                ${team.name.replace('المنتخب ', '').replace('منتخب ', '').slice(0, 2)}
+              </span>
+            </div>
+            <p class="text-xs font-bold text-brand-700">${team.confederation}</p>
+            <p class="text-[11px] font-extrabold text-brand-900 bg-purple-50/80 rounded-xl px-2.5 py-1.5 border border-purple-100">
+              ${team.squad}
+            </p>
+            <p class="text-xs font-semibold text-brand-900/85 bg-brand-50 rounded-xl p-2.5 border border-purple-100 leading-relaxed">
+              ${team.focus}
+            </p>
+          </div>
+
+          <div class="pt-2 border-t border-purple-100 space-y-2">
+            <div class="text-[11px] font-bold text-brand-700">${team.nextMatch}</div>
+            <button
+              type="button"
+              onclick="selectLeagueFilter('${team.name}')"
+              class="w-full py-2 rounded-xl bg-brand-50 hover:bg-brand-900 text-brand-900 hover:text-white border border-purple-200 text-xs font-extrabold transition-colors cursor-pointer"
+            >
+              تغطية ${team.name}
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 11. MODALS: PUBLISH/EDIT ARTICLE, MATCH EDITOR & ARTICLE READER
+    // =========================================================================
+    const publishModal = document.getElementById('publishModal');
+    const matchModal = document.getElementById('matchModal');
+    const articleModal = document.getElementById('articleModal');
+
+    function openPublishModal() {
+      document.getElementById('editingArticleId').value = '';
+      document.getElementById('publishModalTitle').textContent = 'نشر خبر أو تقرير رياضي جديد';
+      document.getElementById('submitPublishBtn').textContent = 'نشر الآن';
+      document.getElementById('publishForm').reset();
+      document.getElementById('postAuthor').value = 'هيئة تحرير رياضة كوم';
+      publishModal.classList.remove('hidden');
+      document.getElementById('postTitle').focus();
+    }
+
+    function openEditArticleModal(articleId) {
+      const article = state.news.find(n => n.id === articleId);
+      if (!article) return;
+
+      document.getElementById('editingArticleId').value = article.id;
+      document.getElementById('publishModalTitle').textContent = 'تعديل المادة الرياضية المنشورة';
+      document.getElementById('submitPublishBtn').textContent = 'حفظ التعديلات';
+
+      document.getElementById('postCategory').value = article.category;
+      document.getElementById('postLeague').value = article.league;
+      document.getElementById('postMatchScore').value = article.matchScore || '';
+      document.getElementById('postMatchStatus').value = article.matchStatus || '';
+      document.getElementById('postTitle').value = article.title;
+      document.getElementById('postSummary').value = article.summary;
+      document.getElementById('postBody').value = article.body;
+      document.getElementById('postAuthor').value = article.author || 'هيئة تحرير رياضة كوم';
+      document.getElementById('postCustomImageUrl').value = article.image || '';
+
+      publishModal.classList.remove('hidden');
+      document.getElementById('postTitle').focus();
+    }
+
+    function deleteUserArticle(articleId) {
+      state.news = state.news.filter(n => n.id !== articleId);
+      saveNews(state.news);
+      renderNewsFeed();
+      showToast('تم حذف المادة المنشورة بنجاح');
+    }
+
+    function closePublishModal() {
+      publishModal.classList.add('hidden');
+    }
+
+    function openAddMatchModal() {
+      document.getElementById('editingMatchId').value = '';
+      document.getElementById('matchModalTitle').textContent = 'إضافة مباراة جديدة';
+      document.getElementById('matchForm').reset();
+      document.getElementById('matchScoreInput').value = 'VS';
+      document.getElementById('matchMetaInput').value = '20:00';
+      matchModal.classList.remove('hidden');
+      document.getElementById('matchHomeTeam').focus();
+    }
+
+    function openEditMatchModal(matchId) {
+      const match = state.matches.find(m => m.id === matchId);
+      if (!match) return;
+
+      document.getElementById('editingMatchId').value = match.id;
+      document.getElementById('matchModalTitle').textContent = 'تحديث نتيجة وحالة المباراة';
+      document.getElementById('matchLeagueSelect').value = match.league;
+      document.getElementById('matchHomeTeam').value = match.home;
+      document.getElementById('matchAwayTeam').value = match.away;
+      document.getElementById('matchScoreInput').value = match.score;
+      document.getElementById('matchStatusSelect').value = match.status;
+      document.getElementById('matchMetaInput').value = match.meta;
+
+      matchModal.classList.remove('hidden');
+    }
+
+    function closeMatchModal() {
+      matchModal.classList.add('hidden');
+    }
+
+    function openArticleModal(articleId) {
+      const article = state.news.find(n => n.id === articleId);
+      if (!article) return;
+
+      document.getElementById('articleModalBadge').textContent = article.category;
+      document.getElementById('articleModalLeague').textContent = article.league;
+
+      const paragraphs = article.body
+        .split('\n')
+        .filter(p => p.trim().length > 0)
+        .map(p => `<p class="text-sm sm:text-base font-semibold text-brand-900 leading-loose">${p}</p>`)
+        .join('');
+
+      const scoreBanner = article.matchScore
+        ? `<div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-brand-900 text-white text-xs sm:text-sm font-black">
+             <span>النتيجة: ${article.matchScore}</span>
+             ${article.matchStatus ? `<span class="px-2 py-0.5 rounded-md bg-white/15 text-xs">${article.matchStatus}</span>` : ''}
+           </div>`
+        : '';
+
+      document.getElementById('articleModalContent').innerHTML = `
+        <h2 id="articleModalTitle" class="text-xl sm:text-2xl font-black text-brand-900 leading-snug">${article.title}</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold text-brand-700 pb-2 border-b border-purple-100">
+          <span>بواسطة: ${article.author}</span>
+          <span>${article.time}</span>
+        </div>
+        ${scoreBanner ? `<div>${scoreBanner}</div>` : ''}
+        <div class="rounded-2xl overflow-hidden border border-purple-200 bg-brand-50">
+          <img
+            src="${article.image}"
+            alt="${article.title}"
+            onerror="this.onerror=null;this.src='${article.fallbackImage}';"
+            class="w-full h-56 sm:h-64 object-cover"
+          />
+        </div>
+        <div class="p-3.5 rounded-2xl bg-brand-50 border border-purple-200 text-sm font-bold text-brand-900">
+          ${article.summary}
+        </div>
+        <div class="space-y-3">
+          ${paragraphs}
+        </div>
+      `;
+
+      articleModal.classList.remove('hidden');
+    }
+
+    function closeArticleModal() {
+      articleModal.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 12. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('currentYearSpan').textContent = new Date().getFullYear();
+
+      renderLeaguesBar();
+      renderHeroMatch();
+      renderMatches();
+      renderNewsFeed();
+      renderStandingsSelectorAndTable();
+      renderTransfers();
+      renderNationalTeamsHub();
+
+      document.querySelectorAll('.hero-switcher-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.heroIndex = Number(btn.getAttribute('data-hero-idx'));
+          renderHeroMatch();
+        });
+      });
+
+      document.querySelectorAll('.match-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.matchFilter = btn.getAttribute('data-match-filter');
+          document.querySelectorAll('.match-tab-btn').forEach(b => {
+            if (b === btn) {
+              b.className = 'match-tab-btn py-1.5 rounded-xl text-xs font-extrabold bg-brand-900 text-white transition-colors cursor-pointer';
+            } else {
+              b.className = 'match-tab-btn py-1.5 rounded-xl text-xs font-extrabold text-brand-900 hover:bg-brand-50 transition-colors cursor-pointer';
+            }
+          });
+          renderMatches();
+        });
+      });
+
+      document.querySelectorAll('.cat-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          state.selectedCategory = pill.getAttribute('data-category');
+          document.querySelectorAll('.cat-pill').forEach(p => {
+            if (p === pill) {
+              p.className = 'cat-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-brand-900 text-white shrink-0 cursor-pointer';
+            } else {
+              p.className = 'cat-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-brand-50 text-brand-900 hover:bg-brand-100 border border-purple-200 shrink-0 cursor-pointer';
+            }
+          });
+          renderNewsFeed();
+        });
+      });
+
+      const headerSearch = document.getElementById('headerSearchInput');
+      const mobileSearch = document.getElementById('mobileSearchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+      function handleSearchInput(val) {
+        state.searchQuery = val;
+        if (headerSearch.value !== val) headerSearch.value = val;
+        if (mobileSearch.value !== val) mobileSearch.value = val;
+        clearSearchBtn.classList.toggle('hidden', val.trim().length === 0);
+        renderMatches();
+        renderNewsFeed();
+      }
+
+      headerSearch.addEventListener('input', e => handleSearchInput(e.target.value));
+      mobileSearch.addEventListener('input', e => handleSearchInput(e.target.value));
+      clearSearchBtn.addEventListener('click', () => handleSearchInput(''));
+
+      function resetAllFilters() {
+        state.selectedLeague = 'ALL';
+        state.selectedCategory = 'الكل';
+        state.searchQuery = '';
+        headerSearch.value = '';
+        mobileSearch.value = '';
+        clearSearchBtn.classList.add('hidden');
+
+        document.querySelectorAll('.cat-pill').forEach((p, idx) => {
+          if (idx === 0) {
+            p.className = 'cat-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-brand-900 text-white shrink-0 cursor-pointer';
+          } else {
+            p.className = 'cat-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-brand-50 text-brand-900 hover:bg-brand-100 border border-purple-200 shrink-0 cursor-pointer';
+          }
+        });
+
+        renderLeaguesBar();
+        renderMatches();
+        renderNewsFeed();
+        renderNationalTeamsHub();
+      }
+
+      document.getElementById('resetFilterBtn').addEventListener('click', resetAllFilters);
+      document.getElementById('emptyResetBtn').addEventListener('click', resetAllFilters);
+      document.getElementById('brandHomeBtn').addEventListener('click', resetAllFilters);
+
+      const leaguesStrip = document.getElementById('leaguesNavStrip');
+      document.getElementById('scrollLeaguesRight').addEventListener('click', () => {
+        leaguesStrip.scrollBy({ left: 260, behavior: 'smooth' });
+      });
+      document.getElementById('scrollLeaguesLeft').addEventListener('click', () => {
+        leaguesStrip.scrollBy({ left: -260, behavior: 'smooth' });
+      });
+
+      // Publish / Edit Modal Events
+      document.getElementById('openPublishModalBtn').addEventListener('click', openPublishModal);
+      document.getElementById('footerPublishTrigger').addEventListener('click', openPublishModal);
+      document.getElementById('closePublishModalBtn').addEventListener('click', closePublishModal);
+      document.getElementById('cancelPublishBtn').addEventListener('click', closePublishModal);
+
+      publishModal.addEventListener('click', e => {
+        if (e.target === publishModal) closePublishModal();
+      });
+
+      // Match Modal Events
+      document.getElementById('openAddMatchBtn').addEventListener('click', openAddMatchModal);
+      document.getElementById('closeMatchModalBtn').addEventListener('click', closeMatchModal);
+      document.getElementById('cancelMatchBtn').addEventListener('click', closeMatchModal);
+
+      matchModal.addEventListener('click', e => {
+        if (e.target === matchModal) closeMatchModal();
+      });
+
+      // Article Modal Close
+      document.getElementById('closeArticleModalBtn').addEventListener('click', closeArticleModal);
+      articleModal.addEventListener('click', e => {
+        if (e.target === articleModal) closeArticleModal();
+      });
+
+      // Save or Update Article
+      document.getElementById('publishForm').addEventListener('submit', e => {
+        e.preventDefault();
+
+        const editingId = document.getElementById('editingArticleId').value;
+        const category = document.getElementById('postCategory').value;
+        const league = document.getElementById('postLeague').value;
+        const matchScore = document.getElementById('postMatchScore').value.trim();
+        const matchStatus = document.getElementById('postMatchStatus').value;
+        const title = document.getElementById('postTitle').value.trim();
+        const summary = document.getElementById('postSummary').value.trim();
+        const body = document.getElementById('postBody').value.trim();
+        const author = document.getElementById('postAuthor').value.trim() || 'هيئة تحرير رياضة كوم';
+        const customUrl = document.getElementById('postCustomImageUrl').value.trim();
+        const image = customUrl || document.getElementById('postImagePreset').value;
+
+        if (!title || !summary || !body) return;
+
+        if (editingId) {
+          state.news = state.news.map(item => item.id === editingId
+            ? { ...item, category, league, matchScore, matchStatus, title, summary, body, author, image, time: 'محدّث الآن' }
+            : item
+          );
+          saveNews(state.news);
+          renderNewsFeed();
+          closePublishModal();
+          showToast('تم حفظ التعديلات على المادة المنشورة');
+          return;
+        }
+
+        const newArticle = {
+          id: 'post-' + Date.now(),
+          category,
+          league,
+          matchScore,
+          matchStatus,
+          title,
+          summary,
+          body,
+          author,
+          time: 'الآن',
+          isUserCreated: true,
+          image,
+          fallbackImage: 'https://placehold.co/800x500/2E1065/FFFFFF?text=Riyada+Com'
+        };
+
+        state.news = [newArticle, ...state.news];
+        saveNews(state.news);
+        resetAllFilters();
+        closePublishModal();
+        showToast('تم نشر المادة الرياضية بنجاح على رياضة كوم');
+      });
+
+      // Save or Update Match Score/Status
+      document.getElementById('matchForm').addEventListener('submit', e => {
+        e.preventDefault();
+
+        const editingMatchId = document.getElementById('editingMatchId').value;
+        const league = document.getElementById('matchLeagueSelect').value;
+        const home = document.getElementById('matchHomeTeam').value.trim();
+        const away = document.getElementById('matchAwayTeam').value.trim();
+        const score = document.getElementById('matchScoreInput').value.trim() || 'VS';
+        const status = document.getElementById('matchStatusSelect').value;
+        const meta = document.getElementById('matchMetaInput').value.trim() || '20:00';
+
+        if (!home || !away) return;
+
+        if (editingMatchId) {
+          state.matches = state.matches.map(m => m.id === editingMatchId
+            ? { ...m, league, home, away, score, status, meta }
+            : m
+          );
+          showToast('تم تحديث نتيجة المباراة وحالتها');
+        } else {
+          state.matches = [
+            { id: 'match-' + Date.now(), league, home, away, score, status, meta },
+            ...state.matches
+          ];
+          showToast('تمت إضافة المباراة إلى جدول اليوم');
+        }
+
+        saveMatches(state.matches);
+        renderMatches();
+        closeMatchModal();
+      });
+
+      // JSON Backup Export & Import
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          platform: 'رياضة كوم',
+          news: state.news,
+          matches: state.matches
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'riyada-com-backup.json';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        showToast('تم تصدير النسخة الاحتياطية بنجاح');
+      });
+
+      const importInput = document.getElementById('importJsonInput');
+      document.getElementById('importJsonTriggerBtn').addEventListener('click', () => {
+        importInput.click();
+      });
+
+      importInput.addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(String(reader.result || '{}'));
+            if (Array.isArray(data.news) && data.news.length > 0) {
+              state.news = data.news;
+              saveNews(state.news);
+            }
+            if (Array.isArray(data.matches) && data.matches.length > 0) {
+              state.matches = data.matches;
+              saveMatches(state.matches);
+            }
+            renderMatches();
+            renderNewsFeed();
+            showToast('تم استيراد البيانات والمنشورات بنجاح');
+          } catch (err) {
+            console.error('JSON import error:', err);
+            showToast('تعذر قراءة ملف JSON المحدد');
+          }
+          importInput.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // Escape key closes open modals
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          closePublishModal();
+          closeMatchModal();
+          closeArticleModal();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
